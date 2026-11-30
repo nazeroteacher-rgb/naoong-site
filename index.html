@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나옹쌤의 정보 교실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 친근하고 밝은 선생님 홈페이지, 학생이 바로 쓰는 안내판
+   IDEA: 교실 앞 전자칠판 — 오늘의 링크가 떠 있는 화면
+   PICTURE: 노트북으로 코딩하는 고양이(나옹) 일러스트, 모니터에 코드
+   COLOUR and TYPE: 하늘색 필드 #3d8bfd, 노랑 #ffd23f 포인트, 잉크 #15171c / Jua + Noto Sans KR
+   LAYOUT: 상단 내비 → 히어로 → 연락처 → 수업 자료(필터·검색) → 아케이드 → 푸터 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#15171c,#eef1f7);--soft:light-dark(#5b6170,#a9b0c0);
+--sky:light-dark(#3d8bfd,#2a5fb8);--sky2:light-dark(#e8f1ff,#18223a);--sun:#ffd23f;--card:light-dark(#ffffff,#161d2d);
+--line:light-dark(#e3e7ef,#263049);--hot:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+a{color:inherit}
+h1,h2,h3,.logo{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--sun);color:#15171c;border-color:#15171c}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+/* nav */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{font-size:26px;text-decoration:none;margin-right:auto}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+.nav nav a{text-decoration:none;font-weight:500;color:var(--soft);padding:8px 0}
+.nav nav a:hover{color:var(--ink)}
+#who{font-size:14px;color:var(--soft)}
+/* hero */
+.hero{background:var(--sky);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,52px)}
+.hero p{font-size:17px;max-width:34em;opacity:.95;margin:14px 0 24px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn{border-color:#15171c}
+.art{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.art{max-width:440px;margin:0 auto}}
+/* sections */
+.sec h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.sec .lead{color:var(--soft);margin:0 0 22px}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ct{display:flex;align-items:center;gap:14px;padding:18px;border:2px solid var(--ink);border-radius:16px;background:var(--card)}
+.ct svg{flex:none;width:44px;height:44px}
+.ct b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.ct span.v{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.ct .btn{margin-left:auto;min-height:40px;padding:0 14px}
+/* materials */
+.mat{background:var(--sky2)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 220px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .tag{align-self:flex-start;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sun);color:#15171c}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.card .go{margin-top:auto;font-size:14px;font-weight:700;color:var(--sky)}
+.empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+/* arcade */
+.arc .box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(20px,3vw,36px);border-radius:22px;background:#15171c;color:#fff}
+.arc h2{color:var(--sun)}
+.arc p{margin:8px 0 0;opacity:.85}
+@media(max-width:600px){.arc .box{grid-template-columns:1fr}}
+/* modal */
+dialog{border:0;border-radius:20px;padding:0;width:min(420px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(10 14 24/.55)}
+.mf{padding:24px;display:grid;gap:12px}
+.mf h3{font-size:26px}
+.mf label{font-size:14px;font-weight:700}
+.mf input{width:100%;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.mf .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#err{color:var(--hot);font-size:14px;min-height:1.2em;margin:0}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#top">나옹쌤</a>
+    <nav>
+      <a href="#materials">수업 자료</a>
+      <a href="#contact">연락처</a>
+      <a href="#arcade">VIBE ARCADE</a>
+    </nav>
+    <span id="who"></span>
+    <button class="btn" id="authBtn" type="button">로그인</button>
+  </div>
+</header>
+
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>나옹쌤의 정보 교실</h1>
+      <p>정보·인공지능 기초·빅데이터 분석 수업 자료를 한곳에 모았어요. 실습은 구름에서, 질문은 인스타나 카톡으로 편하게 보내 주세요.</p>
+      <div class="acts">
+        <a class="btn pri" id="goormBtn" href="#" target="_blank" rel="noopener">안성고 구름 바로가기 ↗</a>
+        <a class="btn" href="#materials">수업 자료 보기</a>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 520 380" role="img" aria-label="노트북으로 코딩하는 고양이 그림">
+      <circle cx="400" cy="90" r="58" fill="#ffd23f"/>
+      <circle cx="400" cy="90" r="58" fill="#fff" opacity=".18"/>
+      <rect x="40" y="300" width="460" height="22" rx="6" fill="#15171c"/>
+      <rect x="40" y="300" width="460" height="6" rx="3" fill="#fff" opacity=".25"/>
+      <rect x="80" y="322" width="16" height="58" fill="#15171c"/><rect x="444" y="322" width="16" height="58" fill="#15171c"/>
+      <!-- books -->
+      <rect x="62" y="262" width="110" height="20" rx="4" fill="#ff5a36"/>
+      <rect x="70" y="242" width="96" height="20" rx="4" fill="#fff"/>
+      <rect x="58" y="282" width="120" height="18" rx="4" fill="#ffd23f"/>
+      <!-- mug -->
+      <rect x="440" y="258" width="34" height="42" rx="6" fill="#fff"/>
+      <path d="M474 268 q16 0 16 12 t-16 12" fill="none" stroke="#fff" stroke-width="6"/>
+      <!-- cat body -->
+      <ellipse cx="300" cy="262" rx="78" ry="46" fill="#ff9a3c"/>
+      <path d="M368 262 q52 -6 46 -54" fill="none" stroke="#ff9a3c" stroke-width="16" stroke-linecap="round"/>
+      <!-- head -->
+      <path d="M244 150 l10 -46 l34 30 z" fill="#ff9a3c"/>
+      <path d="M356 150 l-10 -46 l-34 30 z" fill="#ff9a3c"/>
+      <path d="M254 140 l5 -22 l14 13 z" fill="#ffd0b0"/>
+      <path d="M346 140 l-5 -22 l-14 13 z" fill="#ffd0b0"/>
+      <ellipse cx="300" cy="172" rx="66" ry="56" fill="#ff9a3c"/>
+      <ellipse cx="300" cy="190" rx="40" ry="28" fill="#fff3e6"/>
+      <path d="M262 150 h18 M320 150 h18" stroke="#c96a1c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="276" cy="172" r="7" fill="#15171c"/><circle cx="324" cy="172" r="7" fill="#15171c"/>
+      <circle cx="278" cy="170" r="2.4" fill="#fff"/><circle cx="326" cy="170" r="2.4" fill="#fff"/>
+      <path d="M294 186 h12 l-6 7 z" fill="#ff5a36"/>
+      <path d="M300 193 q-8 10 -16 4 M300 193 q8 10 16 4" fill="none" stroke="#15171c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M246 190 h-26 M248 200 h-24 M354 190 h26 M352 200 h24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      <!-- laptop -->
+      <path d="M190 300 h180 l-14 -14 h-152 z" fill="#d9dee8"/>
+      <rect x="200" y="196" width="150" height="92" rx="8" fill="#15171c" transform="skewX(-6) translate(28 0)"/>
+      <g transform="skewX(-6) translate(28 0)" font-family="monospace" font-size="13" fill="#ffd23f">
+        <text x="214" y="222">&lt;game&gt;</text>
+        <text x="226" y="242" fill="#8fd3ff">play()</text>
+        <text x="226" y="262" fill="#fff">score++</text>
+        <text x="214" y="280">&lt;/game&gt;</text>
+      </g>
+      <!-- paws -->
+      <ellipse cx="236" cy="294" rx="18" ry="10" fill="#ff9a3c"/><ellipse cx="364" cy="294" rx="18" ry="10" fill="#ff9a3c"/>
+    </svg>
+  </div>
+</section>
+
+<section class="band sec" id="contact">
+  <div class="wrap">
+    <h2>연락처</h2>
+    <p class="lead">수업 질문, 과제 문의는 아래로 편하게 연락하세요.</p>
+    <div class="contact">
+      <div class="ct">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ff5a36"/><rect x="11" y="11" width="22" height="22" rx="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="29" cy="15" r="1.8" fill="#fff"/></svg>
+        <div><b>인스타그램</b><span class="v" id="igText"></span></div>
+        <a class="btn" id="igBtn" href="#" target="_blank" rel="noopener">열기 ↗</a>
+      </div>
+      <div class="ct">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffd23f"/><ellipse cx="22" cy="21" rx="12" ry="9.5" fill="#15171c"/><path d="M15 28 l-2 6 l7 -4 z" fill="#15171c"/></svg>
+        <div><b>카카오톡 ID</b><span class="v" id="kakaoText"></span></div>
+        <button class="btn" id="kakaoCopy" type="button">복사</button>
+      </div>
+      <div class="ct">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#3d8bfd"/><path d="M13 27 a7 7 0 0 1 3 -13 a9 9 0 0 1 17 3 a5.5 5.5 0 0 1 -1 11 z" fill="#fff"/></svg>
+        <div><b>실습 환경</b><span class="v">안성고 구름</span></div>
+        <a class="btn" id="goormBtn2" href="#" target="_blank" rel="noopener">열기 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec mat" id="materials">
+  <div class="wrap">
+    <h2>수업 자료</h2>
+    <p class="lead">과목을 고르거나 검색해서 필요한 자료를 찾으세요. 자료는 새 탭에서 열려요.</p>
+    <div class="tools">
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <input id="q" type="search" placeholder="자료 검색 (예: 분류, EDA, 반복문)" aria-label="자료 검색">
+    </div>
+    <div class="grid" id="list"></div>
+    <p class="note">지금 보이는 자료 중 일부는 예시예요. 맨 아래 스크립트의 CONFIG.materials만 고치면 바뀝니다.</p>
+  </div>
+</section>
+
+<section class="band sec arc" id="arcade">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>VIBE ARCADE</h2>
+        <p id="arcMsg">친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.</p>
+      </div>
+      <div id="arcAct"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <span>© 나옹쌤 · 안성고등학교 정보 교과</span>
+    <span>학생 실명은 받지 않아요. 닉네임만 사용합니다.</span>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <form class="mf" id="loginForm" novalidate>
+    <h3>로그인</h3>
+    <label for="nick">닉네임</label>
+    <input id="nick" autocomplete="username" maxlength="16" required>
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p id="err" role="alert"></p>
+    <div class="row">
+      <button class="btn" type="button" id="cancel">취소</button>
+      <button class="btn pri" type="submit">로그인</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+/* ===== 여기만 고치면 됩니다 ===== */
+const CONFIG = {
+  goormUrl: "https://edu.goorm.io",          // 안성고 구름 주소로 교체
+  instagram: "naoongssam",                    // 인스타 아이디(@ 빼고)
+  kakaoId: "naoongssam",                      // 카톡 아이디
+  arcadeUrl: "https://arcade.example.kr",     // VIBE ARCADE 주소 (예: arcade.나옹쌤.kr)
+  authEndpoint: "",                           // 실제 로그인 API (예: /api/login). 비워두면 데모 모드
+  materials: [
+    {subject:"빅데이터 분석", title:"스포츠 × 빅데이터 융합 수업", desc:"맨몸 운동 분석 AI 만들기 활동지와 제출", url:"https://nazeroteacher-rgb.github.io/Bigdata-Sports/"},
+    {subject:"인공지능 기초", title:"AI 코딩 활동 제출함", desc:"수업 활동 결과물 제출 페이지", url:"https://nazeroteacher-rgb.github.io/ai-coding-math/"},
+    {subject:"인공지능 기초", title:"분류 모델 직접 만들기", desc:"티처블 머신으로 나만의 분류기 만들기 실습", url:"https://teachablemachine.withgoogle.com/"},
+    {subject:"빅데이터 분석", title:"EDA 논술형 연습 학습지", desc:"탐색적 데이터 분석 서술 연습과 해설", url:"#"},
+    {subject:"정보", title:"파이썬 반복문 실습", desc:"for·while 기본 문제 10개", url:"#"},
+    {subject:"프로그래밍", title:"함수와 모듈 정리", desc:"함수 정의부터 import까지 한 장 요약", url:"#"},
+    {subject:"자료구조", title:"스택과 큐 시각화", desc:"push·pop을 그림으로 따라가기", url:"#"},
+    {subject:"방송 콘텐츠 제작", title:"촬영 기획안 양식", desc:"콘티와 촬영 체크리스트", url:"#"}
+  ]
+};
+/* =============================== */
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("#goormBtn").href = CONFIG.goormUrl;
+$("#goormBtn2").href = CONFIG.goormUrl;
+$("#igText").textContent = "@" + CONFIG.instagram;
+$("#igBtn").href = "https://instagram.com/" + encodeURIComponent(CONFIG.instagram);
+$("#kakaoText").textContent = CONFIG.kakaoId;
+
+$("#kakaoCopy").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(CONFIG.kakaoId); b.textContent = "복사됨!"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("#kakaoText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "선택됨"; }
+  setTimeout(() => b.textContent = "복사", 1600);
+});
+
+/* 수업 자료 */
+const subjects = ["전체", ...new Set(CONFIG.materials.map(m => m.subject))];
+let cur = "전체";
+try { const saved = localStorage.getItem("naoong_subject"); if (subjects.includes(saved)) cur = saved; } catch {}
+const chips = $("#chips");
+const drawChips = () => {
+  chips.innerHTML = subjects.map(s => `<button class="chip" type="button" data-s="${esc(s)}" aria-pressed="${s === cur}">${esc(s)}</button>`).join("");
+};
+const drawList = () => {
+  const q = $("#q").value.trim().toLowerCase();
+  const items = CONFIG.materials.filter(m =>
+    (cur === "전체" || m.subject === cur) &&
+    (!q || (m.title + m.desc + m.subject).toLowerCase().includes(q)));
+  $("#list").innerHTML = items.length ? items.map(m => {
+    const ready = m.url && m.url !== "#";
+    return `<a class="card" ${ready ? `href="${esc(m.url)}" target="_blank" rel="noopener"` : `aria-disabled="true"`}>
+      <span class="tag">${esc(m.subject)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p>
+      <span class="go">${ready ? "열기 ↗" : "준비 중"}</span></a>`;
+  }).join("") : `<div class="empty">조건에 맞는 자료가 없어요. 다른 과목이나 검색어로 찾아보세요.</div>`;
+};
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cur = b.dataset.s;
+  try { localStorage.setItem("naoong_subject", cur); } catch {}
+  drawChips(); drawList();
+});
+$("#q").addEventListener("input", drawList);
+drawChips(); drawList();
+
+/* 로그인 */
+let user = null;
+try { user = JSON.parse(localStorage.getItem("naoong_user") || "null"); } catch {}
+const dlg = $("#dlg");
+const renderAuth = () => {
+  $("#who").textContent = user ? `${user.nick}님` : "";
+  $("#authBtn").textContent = user ? "로그아웃" : "로그인";
+  const act = $("#arcAct");
+  if (user) {
+    $("#arcMsg").textContent = `${user.nick}님, 환영해요! 아케이드에 입장해서 게임을 플레이하거나 올려 보세요.`;
+    act.innerHTML = `<a class="btn pri" href="${esc(CONFIG.arcadeUrl)}" target="_blank" rel="noopener">아케이드 입장 ↗</a>`;
+  } else {
+    $("#arcMsg").textContent = "친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.";
+    act.innerHTML = `<button class="btn pri" type="button" id="arcLogin">로그인하고 입장</button>`;
+    $("#arcLogin").addEventListener("click", openLogin);
+  }
+};
+const openLogin = () => { $("#err").textContent = ""; $("#loginForm").reset(); try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } $("#nick").focus(); };
+$("#authBtn").addEventListener("click", () => {
+  if (user) { user = null; try { localStorage.removeItem("naoong_user"); } catch {} renderAuth(); }
+  else openLogin();
+});
+$("#cancel").addEventListener("click", () => dlg.close());
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nick = $("#nick").value.trim(), pw = $("#pw").value;
+  if (!/^[가-힣A-Za-z0-9_]{2,16}$/.test(nick)) { $("#err").textContent = "닉네임은 한글·영문·숫자 2~16자로 써 주세요."; return; }
+  if (pw.length < 4) { $("#err").textContent = "비밀번호는 4자 이상이에요."; return; }
+  if (CONFIG.authEndpoint) {
+    try {
+      const r = await fetch(CONFIG.authEndpoint, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({nick, pw})});
+      if (!r.ok) { $("#err").textContent = "닉네임 또는 비밀번호가 맞지 않아요."; return; }
+    } catch { $("#err").textContent = "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."; return; }
+  }
+  user = {nick};
+  try { localStorage.setItem("naoong_user", JSON.stringify(user)); } catch {}
+  dlg.close(); renderAuth();
+});
+renderAuth();
+}
+</script>
+</body>
+</html>
