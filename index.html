@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-   <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>나옹쌤</title>
+<title>나옹쌤의 정보 교실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -101,8 +101,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
       <a href="#contact">연락처</a>
       <a href="#arcade">VIBE ARCADE</a>
     </nav>
-    <span id="who"></span>
-    <button class="btn" id="authBtn" type="button">로그인</button>
+    <a class="btn" id="authBtn" href="#" target="_blank" rel="noopener">아케이드 로그인 ↗</a>
   </div>
 </header>
 
@@ -202,9 +201,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     <div class="box">
       <div>
         <h2>VIBE ARCADE</h2>
-        <p id="arcMsg">친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.</p>
+        <p id="arcMsg">친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 처음 로그인하면 10코인, 게임을 올리면 50코인!</p>
       </div>
-      <div id="arcAct"></div>
+      <div id="arcAct"><a class="btn pri" id="arcGo" href="#" target="_blank" rel="noopener">아케이드 입장 ↗</a></div>
     </div>
   </div>
 </section>
@@ -216,32 +215,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
   </div>
 </footer>
 
-<dialog id="dlg">
-  <form class="mf" id="loginForm" novalidate>
-    <h3>로그인</h3>
-    <label for="nick">닉네임</label>
-    <input id="nick" autocomplete="username" maxlength="16" required>
-    <label for="pw">비밀번호</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <p id="err" role="alert"></p>
-    <div class="row">
-      <button class="btn" type="button" id="cancel">취소</button>
-      <button class="btn pri" type="submit">로그인</button>
-    </div>
-  </form>
-</dialog>
 
 <script>
 {
 /* ===== 여기만 고치면 됩니다 ===== */
 const CONFIG = {
-  goormUrl: "https://ansung-hs.goorm.io/",          // 안성고 구름 주소로 교체
-  instagram: "naoong_sw",                    // 인스타 아이디(@ 빼고)
-  kakaoId: "dianaak",                      // 카톡 아이디
-  arcadeUrl: "https://arcade.example.kr",     // VIBE ARCADE 주소 (예: arcade.나옹쌤.kr)
-  authEndpoint: "",                           // 실제 로그인 API (예: /api/login). 비워두면 데모 모드
+  goormUrl: "https://ansung-hs.goorm.io/",          // 안성고 구름 주소
+  instagram: "naoong_sw",                             // 인스타 아이디(@ 빼고)
+  kakaoId: "dianaak",                                 // 카톡 아이디
+  arcadeUrl: "https://arcade.xn--910bt56avhc.kr/",   // VIBE ARCADE 주소 (arcade.나옹쌤.kr)
   materials: [
-    {subject:"공동교육과정 빅데이터 분석",title:"공동 빅데이터분석",desc:"프로젝트 진행 페이지", url:"https://board1.나옹쌤.kr"},
+    {subject:"공동교육과정 빅데이터 분석", title:"공동 빅데이터분석", desc:"프로젝트 진행 페이지", url:"https://board1.나옹쌤.kr"},
     {subject:"빅데이터 분석", title:"스포츠 × 빅데이터 융합 수업", desc:"맨몸 운동 분석 AI 만들기 활동지와 제출", url:"https://nazeroteacher-rgb.github.io/Bigdata-Sports/"},
     {subject:"빅데이터 분석", title:"ADsP 공부방", desc:"ADsP(데이터분석 준전문가) 단원 학습·형성평가·기출·예상문제", url:"https://adsp.나옹쌤.kr"},
     {subject:"인공지능 기초", title:"AI 코딩 활동 제출함", desc:"수업 활동 결과물 제출 페이지", url:"https://nazeroteacher-rgb.github.io/ai-coding-math/"},
@@ -295,45 +279,9 @@ chips.addEventListener("click", e => {
 $("#q").addEventListener("input", drawList);
 drawChips(); drawList();
 
-/* 로그인 */
-let user = null;
-try { user = JSON.parse(localStorage.getItem("naoong_user") || "null"); } catch {}
-const dlg = $("#dlg");
-const renderAuth = () => {
-  $("#who").textContent = user ? `${user.nick}님` : "";
-  $("#authBtn").textContent = user ? "로그아웃" : "로그인";
-  const act = $("#arcAct");
-  if (user) {
-    $("#arcMsg").textContent = `${user.nick}님, 환영해요! 아케이드에 입장해서 게임을 플레이하거나 올려 보세요.`;
-    act.innerHTML = `<a class="btn pri" href="${esc(CONFIG.arcadeUrl)}" target="_blank" rel="noopener">아케이드 입장 ↗</a>`;
-  } else {
-    $("#arcMsg").textContent = "친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.";
-    act.innerHTML = `<button class="btn pri" type="button" id="arcLogin">로그인하고 입장</button>`;
-    $("#arcLogin").addEventListener("click", openLogin);
-  }
-};
-const openLogin = () => { $("#err").textContent = ""; $("#loginForm").reset(); try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } $("#nick").focus(); };
-$("#authBtn").addEventListener("click", () => {
-  if (user) { user = null; try { localStorage.removeItem("naoong_user"); } catch {} renderAuth(); }
-  else openLogin();
-});
-$("#cancel").addEventListener("click", () => dlg.close());
-$("#loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const nick = $("#nick").value.trim(), pw = $("#pw").value;
-  if (!/^[가-힣A-Za-z0-9_]{2,16}$/.test(nick)) { $("#err").textContent = "닉네임은 한글·영문·숫자 2~16자로 써 주세요."; return; }
-  if (pw.length < 4) { $("#err").textContent = "비밀번호는 4자 이상이에요."; return; }
-  if (CONFIG.authEndpoint) {
-    try {
-      const r = await fetch(CONFIG.authEndpoint, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({nick, pw})});
-      if (!r.ok) { $("#err").textContent = "닉네임 또는 비밀번호가 맞지 않아요."; return; }
-    } catch { $("#err").textContent = "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."; return; }
-  }
-  user = {nick};
-  try { localStorage.setItem("naoong_user", JSON.stringify(user)); } catch {}
-  dlg.close(); renderAuth();
-});
-renderAuth();
+/* 아케이드 연결 (로그인은 아케이드에서) */
+$("#authBtn").href = CONFIG.arcadeUrl + "#login";
+$("#arcGo").href = CONFIG.arcadeUrl;
 }
 </script>
 </body>
