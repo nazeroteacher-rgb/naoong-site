@@ -202,7 +202,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     <div class="box">
       <div>
         <h2>VIBE ARCADE</h2>
-        <p id="arcMsg">친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.</p>
+        <p id="arcMsg">친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 아케이드에서 가입하면 바로 10코인을 받아요.</p>
       </div>
       <div id="arcAct"></div>
     </div>
@@ -307,9 +307,8 @@ const renderAuth = () => {
     $("#arcMsg").textContent = `${user.nick}님, 환영해요! 아케이드에 입장해서 게임을 플레이하거나 올려 보세요.`;
     act.innerHTML = `<a class="btn pri" href="${esc(CONFIG.arcadeUrl)}" target="_blank" rel="noopener">아케이드 입장 ↗</a>`;
   } else {
-    $("#arcMsg").textContent = "친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 닉네임으로 로그인하면 입장할 수 있어요.";
-    act.innerHTML = `<button class="btn pri" type="button" id="arcLogin">로그인하고 입장</button>`;
-    $("#arcLogin").addEventListener("click", openLogin);
+    $("#arcMsg").textContent = "친구들이 바이브 코딩으로 만든 게임을 플레이하고 내 게임도 올릴 수 있어요. 아케이드에서 가입하면 바로 10코인을 받아요.";
+    act.innerHTML = `<a class="btn pri" href="${esc(CONFIG.arcadeUrl)}" target="_blank" rel="noopener">아케이드 입장 ↗</a>`;
   }
 };
 const openLogin = () => { $("#err").textContent = ""; $("#loginForm").reset(); try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } $("#nick").focus(); };
