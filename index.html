@@ -130,6 +130,12 @@ dialog::backdrop{background:rgb(10 14 24/.55)}
 .mf .kinds input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
 .mf .hp{position:absolute;left:-9999px}
 .mf .cnt{font-size:13px;color:var(--soft);text-align:right;margin:-6px 0 0}
+.consent{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--sky2);border:1px solid var(--line);font-size:14px}
+.consent b{font-size:14px}
+.consent ul{margin:0;padding-left:18px;color:var(--soft)}
+.mf .agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;margin-top:4px}
+.mf .agree input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--sky)}
+.adminlink{color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .done-msg{padding:28px 24px;display:grid;gap:12px;text-align:center}
 .done-msg h3{font-size:26px}
 .mf .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
@@ -302,7 +308,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 <footer class="band">
   <div class="wrap">
     <span>© 나옹쌤 · 안성고등학교 정보 교과</span>
-    <span>학생 실명은 받지 않아요. 닉네임만 사용합니다.</span>
+    <a class="adminlink" href="/admin.html">관리자용 페이지로 가기</a>
   </div>
 </footer>
 
@@ -317,8 +323,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     <label for="fbText">내용</label>
     <textarea id="fbText" maxlength="1000" placeholder="예: 휴대폰에서 수업 자료 카드 글자가 너무 작아요. / ADsP 공부방에 오답 노트가 있으면 좋겠어요."></textarea>
     <p class="cnt" id="fbCnt">0 / 1000자</p>
-    <label for="fbNick">닉네임 (안 써도 돼요)</label>
-    <input id="fbNick" maxlength="16" autocomplete="off" placeholder="실명은 쓰지 마세요">
+    <label for="fbName">이름 (실명, 꼭 써 주세요)</label>
+    <input id="fbName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" required>
+    <div class="consent">
+      <b>[개인정보 수집·이용 동의] (필수)</b>
+      <ul>
+        <li>수집 항목: 이름(실명)</li>
+        <li>수집 목적: 보낸 의견 확인 및 필요할 때 답변하기</li>
+        <li>보관 기간: 받은 날부터 6개월 (지나면 자동으로 삭제돼요)</li>
+        <li>확인하는 사람: 나옹쌤(담당 선생님)만 볼 수 있어요.</li>
+        <li>동의하지 않을 수 있어요. 다만 동의하지 않으면 의견을 보낼 수 없어요.</li>
+      </ul>
+      <label class="agree"><input type="checkbox" id="fbAgree"> 위 내용을 읽었고, 개인정보 수집·이용에 동의해요.</label>
+    </div>
     <input class="hp" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="err" role="alert"></p>
     <div class="row">
@@ -421,7 +438,10 @@ $("#fbForm").addEventListener("submit", async e => {
   const text = fbText.value.trim(), err = $("#err"), send = $("#fbSend");
   if (text.length < 5) { err.textContent = "내용을 5자 이상 써 주세요."; fbText.focus(); return; }
   err.textContent = ""; send.disabled = true; send.textContent = "보내는 중…";
-  const body = { kind: (document.querySelector("input[name=fbKind]:checked") || {}).value, page: $("#fbPage").value, text, nick: $("#fbNick").value.trim(), website: $("#fbHp").value };
+  const name = $("#fbName").value.trim();
+  if (!/^[가-힣A-Za-z ]{2,20}$/.test(name)) { err.textContent = "이름(실명)을 정확히 써 주세요."; $("#fbName").focus(); send.disabled = false; send.textContent = "보내기"; return; }
+  if (!$("#fbAgree").checked) { err.textContent = "개인정보 수집·이용에 동의해야 보낼 수 있어요."; $("#fbAgree").focus(); send.disabled = false; send.textContent = "보내기"; return; }
+  const body = { kind: (document.querySelector("input[name=fbKind]:checked") || {}).value, page: $("#fbPage").value, text, name, agree: true, website: $("#fbHp").value };
   try {
     const r = await fetch(CONFIG.feedbackUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
