@@ -7,11 +7,11 @@
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>나옹쌤의 정보 교실</title>
-<meta name="description" content="안성고 나옹쌤의 정보·인공지능 기초·빅데이터 분석 수업 자료 모음. 실습은 구름에서, 친구들이 만든 게임은 VIBE ARCADE에서!">
+<meta name="description" content="안성고 나옹쌤의 정보·인공지능 기초·빅데이터 분석·소프트웨어 생활 수업 자료 모음. 실습은 구름에서, 친구들이 만든 게임은 VIBE ARCADE에서!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나옹쌤">
 <meta property="og:title" content="나옹쌤의 정보 교실">
-<meta property="og:description" content="정보·인공지능 기초·빅데이터 분석 수업 자료를 한곳에 모았어요.">
+<meta property="og:description" content="정보·인공지능 기초·빅데이터 분석·소프트웨어 생활 수업 자료를 한곳에 모았어요.">
 <meta property="og:url" content="https://xn--910bt56avhc.kr/">
 <meta property="og:image" content="https://xn--910bt56avhc.kr/og.jpg">
 <meta property="og:image:width" content="1500">
@@ -176,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h1>나옹쌤의 정보 교실</h1>
-      <p>정보·인공지능 기초·빅데이터 분석 수업 자료를 한곳에 모았어요. 실습은 구름에서,<br>질문은 인스타나 카톡으로 편하게 보내 주세요.</p>
+      <p>정보·인공지능 기초·빅데이터 분석·소프트웨어 생활 수업 자료를 한곳에 모았어요. 실습은 구름에서,<br>질문은 인스타나 카톡으로 편하게 보내 주세요.</p>
       <div class="acts">
         <a class="btn pri go" id="goormBtn" href="#" target="_blank" rel="noopener"><svg viewBox="8 12 28 22" aria-hidden="true"><path d="M11 30 a7 7 0 0 1 3 -13 a9 9 0 0 1 17 3 a5.5 5.5 0 0 1 -1 11 z" fill="#3d8bfd" stroke="#15171c" stroke-width="3" stroke-linejoin="round"/></svg>안성고 구름 바로가기 ↗</a>
         <a class="btn sub" href="#materials">수업 자료 보기 ↓</a>
@@ -373,6 +373,7 @@ const CONFIG = {
   kakaoId: "dianaak",                      // 카톡 아이디
   arcadeUrl: "https://arcade.나옹쌤.kr",      // VIBE ARCADE 주소
   feedbackUrl: "https://arcade.xn--910bt56avhc.kr/api/feedback", // 의견 보내기 저장 주소 (아케이드 선생님 화면에서 확인)
+  subjects: ["공동교육과정 빅데이터 분석", "빅데이터 분석", "인공지능 기초", "소프트웨어 생활"], // 과목 버튼 순서 (자료가 없어도 버튼이 보여요)
   materials: [
     {subject:"공동교육과정 빅데이터 분석",title:"공동 빅데이터분석",desc:"프로젝트 진행 페이지", tags:"모둠 프로젝트 탐구 주제 게시판 채팅 데이터 분석", url:"https://board1.나옹쌤.kr"},
     {subject:"빅데이터 분석", title:"스포츠 × 빅데이터 융합 수업", desc:"맨몸 운동 분석 AI 만들기 활동지와 제출", tags:"스포츠 체육 운동 푸시업 스쿼트 런지 티처블머신 헥사보드 이지블록스 활동지 소감문", url:"https://nazeroteacher-rgb.github.io/Bigdata-Sports/"},
@@ -400,7 +401,7 @@ $("#kakaoCopy").addEventListener("click", async e => {
 });
 
 /* 수업 자료 */
-const subjects = ["전체", ...new Set(CONFIG.materials.map(m => m.subject))];
+const subjects = ["전체", ...new Set([...(CONFIG.subjects || []), ...CONFIG.materials.map(m => m.subject)])];
 let cur = "전체";
 try { const saved = localStorage.getItem("naoong_subject"); if (subjects.includes(saved)) cur = saved; } catch {}
 const chips = $("#chips");
@@ -417,7 +418,7 @@ const drawList = () => {
     return `<a class="card" ${ready ? `href="${esc(m.url)}" target="_blank" rel="noopener"` : `aria-disabled="true"`}>
       <span class="tag">${esc(m.subject)}</span><h3>${esc(m.title)}</h3><p>${esc(m.desc)}</p>
       <span class="go">${ready ? "열기 ↗" : "준비 중"}</span></a>`;
-  }).join("") : `<div class="empty">조건에 맞는 자료가 없어요. 다른 과목이나 검색어로 찾아보세요.</div>`;
+  }).join("") : `<div class="empty">${!q && cur !== "전체" && !CONFIG.materials.some(m => m.subject === cur) ? esc(cur) + " 수업 자료는 곧 올라와요. 조금만 기다려 주세요!" : "조건에 맞는 자료가 없어요. 다른 과목이나 검색어로 찾아보세요."}</div>`;
 };
 chips.addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
