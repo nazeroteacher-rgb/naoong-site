@@ -74,11 +74,11 @@ main{max-width:1000px;margin:0 auto;padding:28px 16px 60px;display:grid;gap:18px
 
   <section id="board" hidden style="display:grid;gap:16px">
     <form class="panel nform" id="nform" novalidate>
-      <h2>공지사항 등록</h2>
+      <h2 id="nHead">공지사항 등록</h2>
       <p class="note">여기서 등록한 공지는 메인 화면 "공지사항" 칸에 바로 보여요. 삭제하면 메인에서도 사라져요.</p>
       <input id="nTitle" maxlength="60" placeholder="제목 (예: 다음 주 수업은 컴퓨터실 2에서 해요)" aria-label="공지 제목">
       <textarea id="nText" maxlength="1000" placeholder="내용 (쓰지 않아도 돼요)" aria-label="공지 내용"></textarea>
-      <div class="row"><span class="note" id="nCount">등록된 공지 0개</span><button class="btn pri" type="submit" id="nAdd">공지 등록하기</button></div>
+      <div class="row"><span class="note" id="nCount">등록된 공지 0개</span><span class="acts"><button class="btn ghost" type="button" id="nCancel" hidden>수정 취소</button><button class="btn pri" type="submit" id="nAdd">공지 등록하기</button></span></div>
       <ul class="list" id="nList"></ul>
     </form>
     <div class="top">
@@ -132,7 +132,7 @@ function drawNotices() {
     <li class="nt" data-nid="${n.id}">
       <div class="meta"><b style="color:var(--ink)">${esc(n.title)}</b><span>${fmt(n.created_at)}</span></div>
       ${n.text ? `<p class="txt">${esc(n.text)}</p>` : ""}
-      <div class="acts"><button class="btn sm ghost" type="button" data-na="del">삭제</button></div>
+      <div class="acts"><button class="btn sm" type="button" data-na="edit">수정</button><button class="btn sm ghost" type="button" data-na="del">삭제</button></div>
     </li>`).join("");
 }
 async function load(extra) {
@@ -167,19 +167,32 @@ $("#list").addEventListener("click", async e => {
   try { await load({ action, id }); toast(action === "delete" ? "삭제했어요." : "바꿨어요."); }
   catch (x) { toast(x.message); if (x.status === 401) showBoard(false); }
 });
+let editingId = 0;
+function setEditing(n) {
+  editingId = n ? n.id : 0;
+  $("#nTitle").value = n ? n.title : ""; $("#nText").value = n ? n.text : "";
+  $("#nHead").textContent = n ? "공지사항 수정" : "공지사항 등록";
+  $("#nAdd").textContent = n ? "수정 저장하기" : "공지 등록하기";
+  $("#nCancel").hidden = !n;
+  document.querySelectorAll("#nList [data-nid]").forEach(li => li.style.outline = n && Number(li.dataset.nid) === n.id ? "3px solid var(--sun)" : "");
+  if (n) { $("#nform").scrollIntoView({ behavior: "smooth", block: "start" }); $("#nTitle").focus(); }
+}
+$("#nCancel").addEventListener("click", () => setEditing(null));
 $("#nform").addEventListener("submit", async e => {
   e.preventDefault();
   const title = $("#nTitle").value.trim(), text = $("#nText").value.trim();
   if (!title) { toast("공지 제목을 써 주세요."); $("#nTitle").focus(); return; }
   $("#nAdd").disabled = true;
-  try { await load({ action: "notice_add", title, text }); $("#nTitle").value = ""; $("#nText").value = ""; toast("공지를 등록했어요."); }
+  const wasEdit = !!editingId;
+  try { await load(wasEdit ? { action: "notice_edit", id: editingId, title, text } : { action: "notice_add", title, text }); setEditing(null); toast(wasEdit ? "공지를 수정했어요." : "공지를 등록했어요."); }
   catch (x) { toast(x.message); if (x.status === 401) showBoard(false); }
   $("#nAdd").disabled = false;
 });
 $("#nList").addEventListener("click", async e => {
   const b = e.target.closest("[data-na]"); if (!b) return;
+  if (b.dataset.na === "edit") { const nid = Number(b.closest("[data-nid]").dataset.nid); setEditing(notices.find(n => n.id === nid)); return; }
   if (!confirm("이 공지를 삭제할까요? 메인 화면에서도 사라져요.")) return;
-  try { await load({ action: "notice_delete", id: Number(b.closest("[data-nid]").dataset.nid) }); toast("공지를 삭제했어요."); }
+  try { await load({ action: "notice_delete", id: Number(b.closest("[data-nid]").dataset.nid) }); if (!notices.some(n => n.id === editingId)) setEditing(null); toast("공지를 삭제했어요."); }
   catch (x) { toast(x.message); if (x.status === 401) showBoard(false); }
 });
 $("#csv").addEventListener("click", () => {
